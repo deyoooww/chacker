@@ -1,0 +1,1618 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FF PRIME CHECKER - Cek Estimasi Prime & Riwayat Top Up Free Fire</title>
+    <!-- Chart.js for Responsive Chart -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* ==========================================================================
+           FF PRIME CHECKER - Dark Futuristic Gaming Design
+           ========================================================================== */
+
+        :root {
+            --bg-dark: #07090e;
+            --card-bg: rgba(15, 20, 31, 0.75);
+            --card-border: rgba(255, 60, 0, 0.2);
+            
+            --primary-red: #ff3b00;
+            --primary-orange: #ff7700;
+            --accent-cyan: #00f0ff;
+            --accent-green: #00ff88;
+            
+            --text-main: #f0f4f8;
+            --text-muted: #8a99ad;
+            
+            --neon-glow: 0 0 20px rgba(255, 59, 0, 0.4);
+            --cyan-glow: 0 0 15px rgba(0, 240, 255, 0.3);
+            
+            --font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: var(--font-family);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Background Effects */
+        #fire-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            pointer-events: none;
+        }
+
+        .grid-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .scanline {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%);
+            background-size: 100% 4px;
+            z-index: 999;
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        /* Toast Container */
+        #toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 10000;
+        }
+
+        .toast {
+            background: rgba(10, 15, 25, 0.9);
+            border-left: 4px solid var(--accent-cyan);
+            color: #fff;
+            padding: 12px 20px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            backdrop-filter: blur(8px);
+            animation: slideIn 0.3s forwards;
+            font-size: 0.9rem;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* Glassmorphism Card Base */
+        .glass-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .glass-card:hover {
+            border-color: rgba(255, 119, 0, 0.4);
+            box-shadow: var(--neon-glow);
+        }
+
+        /* Header & Navbar */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(7, 9, 14, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1.4rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .logo .highlight {
+            color: var(--primary-orange);
+            text-shadow: 0 0 10px rgba(255, 119, 0, 0.6);
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 24px;
+        }
+
+        .nav-link {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: color 0.3s;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: var(--accent-cyan);
+        }
+
+        .nav-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid var(--accent-green);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--accent-green);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--accent-green);
+            border-radius: 50%;
+        }
+
+        .pulse {
+            animation: pulseGlow 1.5s infinite;
+        }
+
+        @keyframes pulseGlow {
+            0% { box-shadow: 0 0 0 0 rgba(0, 255, 136, 0.7); }
+            70% { box-shadow: 0 0 0 8px rgba(0, 255, 136, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(0, 255, 136, 0); }
+        }
+
+        /* Layout */
+        .main-content {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+        }
+
+        /* Hero Section */
+        .hero-section {
+            text-align: center;
+            position: relative;
+            padding: 20px 0;
+        }
+
+        .hero-glow {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 250px;
+            height: 100px;
+            background: var(--primary-red);
+            filter: blur(90px);
+            opacity: 0.4;
+            z-index: -1;
+        }
+
+        .hero-title {
+            font-size: 2.8rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+        }
+
+        .gradient-text {
+            background: linear-gradient(45deg, var(--primary-red), var(--primary-orange), var(--accent-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(255, 59, 0, 0.3);
+        }
+
+        .hero-subtitle {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .demo-tag-container {
+            margin-top: 16px;
+        }
+
+        .demo-tag {
+            background: rgba(255, 119, 0, 0.15);
+            border: 1px dashed var(--primary-orange);
+            color: var(--primary-orange);
+            padding: 4px 12px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            border-radius: 4px;
+            letter-spacing: 1px;
+        }
+
+        /* Input Form Card */
+        .input-card {
+            max-width: 650px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            color: var(--text-main);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+            padding: 6px 14px;
+            gap: 10px;
+            margin-bottom: 20px;
+            transition: border-color 0.3s;
+        }
+
+        .input-group:focus-within {
+            border-color: var(--accent-cyan);
+            box-shadow: var(--cyan-glow);
+        }
+
+        .input-icon {
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+        }
+
+        .input-group input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--text-main);
+            font-size: 1.1rem;
+            font-weight: 600;
+            padding: 10px 0;
+        }
+
+        .icon-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 6px;
+            border-radius: 6px;
+            transition: color 0.2s, background 0.2s;
+            display: flex;
+            align-items: center;
+        }
+
+        .icon-btn:hover {
+            color: var(--accent-cyan);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        /* Buttons */
+        .btn-primary {
+            width: 100%;
+            background: linear-gradient(90deg, var(--primary-red), var(--primary-orange));
+            border: none;
+            color: white;
+            padding: 16px;
+            font-size: 1.1rem;
+            font-weight: 800;
+            border-radius: 10px;
+            cursor: pointer;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 15px rgba(255, 59, 0, 0.4);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 59, 0, 0.6);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 14px 28px;
+            font-size: 1rem;
+            font-weight: 700;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        /* Recent Checks */
+        .recent-section {
+            margin-top: 24px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            padding-top: 16px;
+        }
+
+        .recent-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+        }
+
+        .text-btn {
+            background: none;
+            border: none;
+            color: var(--primary-orange);
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        .recent-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .recent-tag {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s;
+        }
+
+        .recent-tag:hover {
+            border-color: var(--accent-cyan);
+            background: rgba(0, 240, 255, 0.1);
+        }
+
+        /* Scanner Loading State */
+        .loading-card {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .radar-scanner {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 24px;
+            border-radius: 50%;
+            background: rgba(0, 240, 255, 0.05);
+            border: 2px solid var(--accent-cyan);
+            overflow: hidden;
+        }
+
+        .radar-circle {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            border: 1px solid rgba(0, 240, 255, 0.3);
+        }
+
+        .radar-circle:nth-child(2) { width: 60px; height: 60px; }
+        .radar-circle:nth-child(3) { width: 30px; height: 30px; }
+
+        .radar-line {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: conic-gradient(from 0deg, transparent 0deg, transparent 270deg, rgba(0, 240, 255, 0.6) 360deg);
+            border-radius: 50%;
+            animation: rotateRadar 1.5s linear infinite;
+        }
+
+        @keyframes rotateRadar {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            font-size: 1.1rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: var(--accent-cyan);
+            margin-bottom: 12px;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            max-width: 400px;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            margin: 0 auto 12px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--primary-orange));
+            transition: width 0.3s ease;
+        }
+
+        .loading-subtext {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* Error State */
+        .error-card {
+            text-align: center;
+            padding: 40px;
+            border-color: rgba(255, 0, 0, 0.4);
+        }
+
+        .error-icon {
+            font-size: 3rem;
+            margin-bottom: 12px;
+        }
+
+        .error-card h3 {
+            color: #ff4d4d;
+            margin-bottom: 8px;
+        }
+
+        .error-card p {
+            color: var(--text-muted);
+            margin-bottom: 24px;
+        }
+
+        /* Profile Card */
+        .profile-card {
+            border-left: 4px solid var(--accent-cyan);
+        }
+
+        .profile-header {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .avatar {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, rgba(0,240,255,0.2), rgba(255,59,0,0.2));
+            border: 2px solid var(--accent-cyan);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2rem;
+        }
+
+        .profile-details {
+            flex: 1;
+        }
+
+        .nickname-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .verified-badge {
+            background: rgba(0, 255, 136, 0.15);
+            color: var(--accent-green);
+            border: 1px solid var(--accent-green);
+            font-size: 0.75rem;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 4px;
+            animation: glowPulse 2s infinite alternate;
+        }
+
+        .profile-meta-grid {
+            display: flex;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        .meta-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .meta-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+
+        .meta-value {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        /* Highlight Total Card */
+        .highlight-card {
+            text-align: center;
+            background: linear-gradient(180deg, rgba(255,59,0,0.15) 0%, rgba(15,20,31,0.8) 100%);
+            border: 2px solid var(--primary-red);
+        }
+
+        .highlight-label {
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            color: var(--primary-orange);
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .highlight-value {
+            font-size: 3.2rem;
+            font-weight: 900;
+            color: #fff;
+            text-shadow: 0 0 20px rgba(255, 59, 0, 0.8);
+            margin-bottom: 8px;
+        }
+
+        .disclaimer-text {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+
+        .stat-card {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 18px;
+        }
+
+        .stat-icon {
+            font-size: 2rem;
+        }
+
+        .stat-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-title {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .stat-number {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: #fff;
+        }
+
+        /* Prime Progress Card */
+        .prime-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .prime-badge {
+            background: var(--primary-red);
+            color: white;
+            font-weight: 900;
+            padding: 4px 12px;
+            border-radius: 6px;
+            box-shadow: var(--neon-glow);
+        }
+
+        .prime-progress-bar {
+            width: 100%;
+            height: 14px;
+            background: rgba(0, 0, 0, 0.6);
+            border-radius: 7px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 8px;
+        }
+
+        .prime-progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--primary-orange), var(--primary-red));
+            transition: width 1s ease-out;
+        }
+
+        .prime-progress-text {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+        }
+
+        .prime-meta-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 12px;
+            border-radius: 8px;
+        }
+
+        .pm-item {
+            display: flex;
+            flex-direction: column;
+            font-size: 0.85rem;
+        }
+
+        .pm-item span { color: var(--text-muted); }
+        .pm-item strong { color: var(--text-main); font-weight: 700; margin-top: 2px;}
+
+        /* Milestones */
+        .milestone-card h3 {
+            margin-bottom: 16px;
+            font-size: 1.1rem;
+        }
+
+        .milestone-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 12px;
+        }
+
+        .ms-item {
+            background: rgba(0,0,0,0.4);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .ms-item.achieved {
+            border-color: var(--accent-green);
+            background: rgba(0, 255, 136, 0.05);
+        }
+
+        .ms-label {
+            font-weight: 800;
+            font-size: 0.95rem;
+            margin-bottom: 4px;
+        }
+
+        .ms-status {
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .achieved .ms-status { color: var(--accent-green); }
+        .locked .ms-status { color: var(--text-muted); }
+
+        /* Chart Card */
+        .chart-card h3 {
+            margin-bottom: 16px;
+            font-size: 1.1rem;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            width: 100%;
+            height: 280px;
+        }
+
+        /* History Table */
+        .history-card h3 {
+            margin-bottom: 16px;
+            font-size: 1.1rem;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+
+        .history-table th {
+            background: rgba(0, 0, 0, 0.5);
+            color: var(--text-muted);
+            padding: 12px;
+            font-weight: 700;
+        }
+
+        .history-table td {
+            padding: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .status-success {
+            color: var(--accent-green);
+            font-weight: 700;
+        }
+
+        /* Action Bar */
+        .action-bar {
+            display: flex;
+            gap: 16px;
+        }
+
+        /* Info Sections */
+        .info-section h2 {
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+        }
+
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .step-item {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            border-radius: 10px;
+            position: relative;
+        }
+
+        .step-num {
+            width: 32px;
+            height: 32px;
+            background: var(--primary-orange);
+            color: white;
+            font-weight: 800;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 12px;
+        }
+
+        .step-item h4 {
+            margin-bottom: 8px;
+        }
+
+        .step-item p {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            line-height: 1.4;
+        }
+
+        /* FAQ */
+        .faq-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .faq-item {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .faq-question {
+            width: 100%;
+            text-align: left;
+            padding: 16px;
+            background: none;
+            border: none;
+            color: white;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .faq-answer {
+            padding: 0 16px 16px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            display: none;
+            line-height: 1.5;
+        }
+
+        .faq-item.open .faq-answer {
+            display: block;
+        }
+
+        /* Footer */
+        .footer {
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 30px 20px;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .footer-disclaimer {
+            font-size: 0.75rem;
+            margin-top: 8px;
+            opacity: 0.6;
+        }
+
+        /* Utilities */
+        .hidden { display: none !important; }
+
+        /* Responsive Mobile Rules */
+        @media (max-width: 768px) {
+            .nav-menu { display: none; }
+            .hero-title { font-size: 2rem; }
+            .highlight-value { font-size: 2.2rem; }
+            .profile-header { flex-direction: column; text-align: center; }
+            .nickname-row { justify-content: center; }
+            .profile-meta-grid { justify-content: center; }
+            .action-bar { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background FX -->
+    <canvas id="fire-canvas"></canvas>
+    <div class="grid-bg"></div>
+    <div class="scanline"></div>
+
+    <!-- Toast Notifications Container -->
+    <div id="toast-container"></div>
+
+    <!-- Header / Navbar -->
+    <header class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <span class="logo-icon">🔥</span>
+                <span class="logo-text">FF <span class="highlight">PRIME</span></span>
+            </div>
+            <nav class="nav-menu">
+                <a href="#checker" class="nav-link active">Checker</a>
+                <a href="#cara-kerja" class="nav-link">Cara Kerja</a>
+                <a href="#faq" class="nav-link">FAQ</a>
+                <a href="#riwayat" class="nav-link">Riwayat</a>
+            </nav>
+            <div class="nav-badge">
+                <span class="status-dot pulse"></span>
+                <span>SYSTEM ONLINE</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="main-content">
+        
+        <!-- Hero Section -->
+        <section class="hero-section" id="checker">
+            <div class="hero-glow"></div>
+            <h1 class="hero-title">CEK PRIME <span class="gradient-text">FREE FIRE</span></h1>
+            <p class="hero-subtitle">Masukkan Player ID untuk melihat informasi Prime dan estimasi total top up.</p>
+            <div class="demo-tag-container">
+                <span class="demo-tag" id="mode-indicator">MODE DATA: DEMO SIMULASI</span>
+            </div>
+        </section>
+
+        <!-- Checker Input Card -->
+        <section class="checker-container">
+            <div class="card glass-card input-card">
+                <div class="card-glow"></div>
+                <h2 class="card-title">Masukkan Player ID</h2>
+                
+                <form id="checker-form" onsubmit="event.preventDefault(); handleCheck();">
+                    <div class="input-group">
+                        <div class="input-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                        </div>
+                        <input type="text" id="player-id" placeholder="Masukkan Player ID Free Fire (e.g. 1234567890)" autocomplete="off">
+                        <button type="button" class="icon-btn" id="btn-paste" title="Tempel ID">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg>
+                        </button>
+                        <button type="button" class="icon-btn" id="btn-clear" title="Hapus">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                        </button>
+                    </div>
+
+                    <button type="submit" class="btn-primary" id="btn-submit">
+                        <span class="btn-text">🔥 CEK PRIME</span>
+                    </button>
+                </form>
+
+                <!-- Recent Searches List -->
+                <div class="recent-section" id="recent-container">
+                    <div class="recent-header">
+                        <span>Recent Checks</span>
+                        <button type="button" class="text-btn" id="btn-clear-history">Hapus Riwayat</button>
+                    </div>
+                    <div class="recent-tags" id="recent-tags"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Loading Scanner UI -->
+        <section class="loading-container hidden" id="loading-state">
+            <div class="card glass-card loading-card">
+                <div class="radar-scanner">
+                    <div class="radar-line"></div>
+                    <div class="radar-circle"></div>
+                    <div class="radar-circle"></div>
+                </div>
+                <div class="loading-status">
+                    <div class="loading-text" id="loading-text">[ SCANNING PLAYER ]</div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar-fill" id="loading-progress"></div>
+                    </div>
+                    <div class="loading-subtext" id="loading-subtext">MEMERIKSA PLAYER ID...</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Error State UI -->
+        <section class="error-container hidden" id="error-state">
+            <div class="card glass-card error-card">
+                <div class="error-icon">❌</div>
+                <h3>PLAYER ID TIDAK DITEMUKAN</h3>
+                <p id="error-message">Periksa kembali Player ID yang kamu masukkan atau pastikan sumber data tersedia.</p>
+                <button type="button" class="btn-secondary" onclick="resetChecker()">Coba Lagi</button>
+            </div>
+        </section>
+
+        <!-- Result Container -->
+        <section class="results-container hidden" id="result-state">
+            
+            <!-- Player Profile Card -->
+            <div class="card glass-card profile-card">
+                <div class="profile-header">
+                    <div class="avatar-wrapper">
+                        <div class="avatar" id="res-avatar">🎮</div>
+                    </div>
+                    <div class="profile-details">
+                        <div class="nickname-row">
+                            <h2 id="res-nickname">Nickname</h2>
+                            <span class="verified-badge">✓ VERIFIED</span>
+                        </div>
+                        <div class="profile-meta-grid">
+                            <div class="meta-item">
+                                <span class="meta-label">PLAYER ID</span>
+                                <span class="meta-value" id="res-id">--</span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">REGION</span>
+                                <span class="meta-value" id="res-region">--</span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">LEVEL</span>
+                                <span class="meta-value" id="res-level">--</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Big Highlight Total Top Up -->
+            <div class="card glass-card highlight-card">
+                <div class="highlight-label">TOTAL ESTIMASI TOP UP</div>
+                <div class="highlight-value" id="res-total-topup-big">Rp 0</div>
+                <p class="disclaimer-text">*Estimasi nominal berdasarkan data transaksi yang tercatat di sistem.</p>
+            </div>
+
+            <!-- 4 Grid Stats -->
+            <div class="stats-grid">
+                <div class="card glass-card stat-card">
+                    <div class="stat-icon">💰</div>
+                    <div class="stat-info">
+                        <span class="stat-title">Total Top Up</span>
+                        <span class="stat-number" id="stat-total-topup">Rp 0</span>
+                    </div>
+                </div>
+                <div class="card glass-card stat-card">
+                    <div class="stat-icon">📦</div>
+                    <div class="stat-info">
+                        <span class="stat-title">Total Transaksi</span>
+                        <span class="stat-number" id="stat-total-tx">0x</span>
+                    </div>
+                </div>
+                <div class="card glass-card stat-card">
+                    <div class="stat-icon">💎</div>
+                    <div class="stat-info">
+                        <span class="stat-title">Total Diamond</span>
+                        <span class="stat-number" id="stat-total-dm">0 💎</span>
+                    </div>
+                </div>
+                <div class="card glass-card stat-card">
+                    <div class="stat-icon">🔥</div>
+                    <div class="stat-info">
+                        <span class="stat-title">Prime Level</span>
+                        <span class="stat-number" id="stat-prime-level">PRIME 0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Prime Level Details -->
+            <div class="card glass-card prime-card">
+                <div class="prime-header">
+                    <h3>🔥 PRIME LEVEL PROGRESS</h3>
+                    <div class="prime-badge" id="res-prime-badge">PRIME 0</div>
+                </div>
+                <div class="prime-progress-wrapper">
+                    <div class="prime-progress-bar">
+                        <div class="prime-progress-fill" id="res-prime-fill"></div>
+                    </div>
+                    <div class="prime-progress-text">
+                        <span id="res-prime-step">0 / 10</span>
+                        <span class="prime-note">Prime level berdasarkan threshold akumulasi data.</span>
+                    </div>
+                </div>
+
+                <div class="prime-meta-grid">
+                    <div class="pm-item">
+                        <span>Top Up Pertama:</span>
+                        <strong id="res-first-tu">--</strong>
+                    </div>
+                    <div class="pm-item">
+                        <span>Top Up Terakhir:</span>
+                        <strong id="res-last-tu">--</strong>
+                    </div>
+                    <div class="pm-item">
+                        <span>Rata-Rata Top Up:</span>
+                        <strong id="res-avg-tu">--</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Milestone Section -->
+            <div class="card glass-card milestone-card">
+                <h3>🏆 MILESTONE CAPAIAN TOP UP</h3>
+                <div class="milestone-grid" id="milestone-container">
+                    <!-- Dynamic Milestones loaded here -->
+                </div>
+            </div>
+
+            <!-- Chart Section -->
+            <div class="card glass-card chart-card">
+                <h3>📊 GRAFIK PENGELUARAN (12 BULAN TERAKHIR)</h3>
+                <div class="chart-wrapper">
+                    <canvas id="topupChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Top Up History Table -->
+            <div class="card glass-card history-card" id="riwayat">
+                <h3>📜 RIWAYAT TRANSAKSI TERAKHIR</h3>
+                <div class="table-responsive">
+                    <table class="history-table">
+                        <thead>
+                            <tr>
+                                <th>Tanggal</th>
+                                <th>Nominal</th>
+                                <th>Diamond</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-table-body">
+                            <!-- Dynamic Rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Share and Action Buttons -->
+            <div class="action-bar">
+                <button type="button" class="btn-primary" onclick="shareResult()">
+                    <span>📤 BAGIKAN HASIL</span>
+                </button>
+                <button type="button" class="btn-secondary" onclick="resetChecker()">
+                    <span>🔄 CEK ID LAIN</span>
+                </button>
+            </div>
+
+        </section>
+
+        <!-- How It Works Section -->
+        <section class="info-section" id="cara-kerja">
+            <div class="card glass-card info-card">
+                <h2>🚀 CARA KERJA SYSTEM</h2>
+                <div class="steps-grid">
+                    <div class="step-item">
+                        <div class="step-num">1</div>
+                        <h4>Input Player ID</h4>
+                        <p>Masukkan Player ID angka akun Free Fire Anda pada kolom checker.</p>
+                    </div>
+                    <div class="step-item">
+                        <div class="step-num">2</div>
+                        <h4>Analisis Data</h4>
+                        <p>Sistem memproses estimasi tier dan akumulasi transaksi berdasarkan database/mock engine.</p>
+                    </div>
+                    <div class="step-item">
+                        <div class="step-num">3</div>
+                        <h4>Hasil Prime</h4>
+                        <p>Dapatkan statistik lengkap total estimasi top up, milestone, dan level Prime akun Anda.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FAQ Section -->
+        <section class="info-section" id="faq">
+            <div class="card glass-card info-card">
+                <h2>❓ FREQUENTLY ASKED QUESTIONS</h2>
+                <div class="faq-list">
+                    <div class="faq-item">
+                        <button class="faq-question">Apakah checker ini resmi dari Garena? <span>+</span></button>
+                        <div class="faq-answer">
+                            <p>Checker ini hanya menampilkan data dari sumber API yang tersedia. Jika menggunakan mode simulasi (DEMO), hasilnya merupakan kalkulasi visualisasi untuk keperluan perkiraan/interaktif.</p>
+                        </div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question">Apakah perlu memasukkan password / OTP? <span>+</span></button>
+                        <div class="faq-answer">
+                            <p><strong>TIDAK PERNAH.</strong> Kami hanya membutuhkan Player ID publik. Jangan pernah memberikan password atau OTP login Anda kepada siapa pun.</p>
+                        </div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question">Apakah Player ID saja cukup? <span>+</span></button>
+                        <div class="faq-answer">
+                            <p>Ya, Player ID adalah identitas publik akun yang digunakan untuk pengenalan profil dan pengisian transaksi.</p>
+                        </div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question">Kenapa data kadang tidak ditemukan? <span>+</span></button>
+                        <div class="faq-answer">
+                            <p>Pastikan Player ID terdiri dari 8 hingga 12 digit angka murni, atau server sumber data sedang dalam pemeliharaan berkala.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <p>&copy; 2026 FF PRIME CHECKER. All rights reserved.</p>
+            <p class="footer-disclaimer">Website ini adalah platform independen. Free Fire adalah merek dagang terdaftar dari Garena / 111dots Studio.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        /* ==========================================================================
+           CONFIG & DATA PROVIDER
+           ========================================================================== */
+        const API_CONFIG = {
+            mode: "demo", // Options: "demo" | "api"
+            endpoint: "https://api.example.com/v1/ff-prime",
+            apiKey: ""
+        };
+
+        const MILESTONES = [
+            { label: "Rp100K", value: 100000 },
+            { label: "Rp500K", value: 500000 },
+            { label: "Rp1JT",  value: 1000000 },
+            { label: "Rp5JT",  value: 5000000 },
+            { label: "Rp10JT", value: 10000000 },
+            { label: "Rp50JT", value: 50000000 },
+            { label: "Rp100JT",value: 100000000 },
+            { label: "Rp1M",   value: 1000000000 }
+        ];
+
+        function getMockData(playerId) {
+            let hash = 0;
+            for (let i = 0; i < playerId.length; i++) {
+                hash = playerId.charCodeAt(i) + ((hash << 5) - hash);
+            }
+            const absHash = Math.abs(hash);
+
+            const nicknames = ["ShadowX", "DragonViper", "Slayer99", "PhoenixFF", "KaiserGamer", "CyberPro", "VortexRider"];
+            const regions = ["Indonesia", "Singapore", "Thailand", "Brazil"];
+            
+            const nick = nicknames[absHash % nicknames.length] + "_" + playerId.slice(-3);
+            const region = regions[absHash % regions.length];
+            const level = (absHash % 60) + 20;
+
+            const baseMultiplier = BigInt((absHash % 1500) + 1);
+            const totalTopUpBig = baseMultiplier * 100000n + 50000n;
+            
+            let primeLevel = 1;
+            const val = Number(totalTopUpBig);
+            if (val >= 100000000) primeLevel = 10;
+            else if (val >= 50000000) primeLevel = 9;
+            else if (val >= 25000000) primeLevel = 8;
+            else if (val >= 10000000) primeLevel = 7;
+            else if (val >= 5000000) primeLevel = 6;
+            else if (val >= 2500000) primeLevel = 5;
+            else if (val >= 1000000) primeLevel = 4;
+            else if (val >= 500000) primeLevel = 3;
+            else if (val >= 250000) primeLevel = 2;
+
+            const totalTx = (absHash % 40) + 5;
+            const totalDiamonds = Math.floor(val / 140);
+
+            const history = [
+                { date: "12 Jan 2026", amount: "Rp20.000", diamonds: "140 💎", status: "✓ Berhasil" },
+                { date: "20 Jan 2026", amount: "Rp50.000", diamonds: "355 💎", status: "✓ Berhasil" },
+                { date: "05 Feb 2026", amount: "Rp100.000", diamonds: "720 💎", status: "✓ Berhasil" },
+                { date: "18 Feb 2026", amount: "Rp250.000", diamonds: "1800 💎", status: "✓ Berhasil" },
+                { date: "01 Mar 2026", amount: "Rp500.000", diamonds: "3600 💎", status: "✓ Berhasil" }
+            ];
+
+            const monthlyData = Array.from({ length: 12 }, () => Math.floor((val / 12) * (0.5 + Math.random())));
+
+            return {
+                nickname: nick,
+                playerId: playerId,
+                region: region,
+                level: level,
+                totalTopUp: totalTopUpBig,
+                totalTx: totalTx,
+                totalDiamonds: totalDiamonds,
+                primeLevel: primeLevel,
+                firstTopUp: "14 Feb 2023",
+                lastTopUp: "01 Mar 2026",
+                avgTopUp: "Rp " + (val / totalTx).toLocaleString('id-ID', { maximumFractionDigits: 0 }),
+                history: history,
+                chartData: monthlyData
+            };
+        }
+
+        /* ==========================================================================
+           MAIN CONTROLLER & UI LOGIC
+           ========================================================================== */
+        let myChartInstance = null;
+
+        document.addEventListener("DOMContentLoaded", () => {
+            initFireParticles();
+            initFAQ();
+            loadRecentHistory();
+
+            document.getElementById("btn-paste").addEventListener("click", async () => {
+                try {
+                    const text = await navigator.clipboard.readText();
+                    document.getElementById("player-id").value = text.trim();
+                    showToast("Player ID berhasil ditempel!");
+                } catch (err) {
+                    showToast("Gagal membaca clipboard.");
+                }
+            });
+
+            document.getElementById("btn-clear").addEventListener("click", () => {
+                document.getElementById("player-id").value = "";
+            });
+
+            document.getElementById("btn-clear-history").addEventListener("click", () => {
+                localStorage.removeItem("ff_prime_recent");
+                loadRecentHistory();
+                showToast("Riwayat ID dibersihkan.");
+            });
+        });
+
+        function initFireParticles() {
+            const canvas = document.getElementById("fire-canvas");
+            const ctx = canvas.getContext("2d");
+            
+            let width = canvas.width = window.innerWidth;
+            let height = canvas.height = window.innerHeight;
+
+            window.addEventListener("resize", () => {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            });
+
+            const particles = [];
+            for (let i = 0; i < 40; i++) {
+                particles.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    size: Math.random() * 3 + 1,
+                    speedY: Math.random() * 1 + 0.5,
+                    opacity: Math.random() * 0.5 + 0.2
+                });
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, width, height);
+                particles.forEach(p => {
+                    p.y -= p.speedY;
+                    if (p.y < 0) {
+                        p.y = height;
+                        p.x = Math.random() * width;
+                    }
+                    ctx.fillStyle = `rgba(255, 85, 0, ${p.opacity})`;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+
+        function initFAQ() {
+            document.querySelectorAll(".faq-question").forEach(button => {
+                button.addEventListener("click", () => {
+                    button.parentElement.classList.toggle("open");
+                });
+            });
+        }
+
+        function showToast(msg) {
+            const container = document.getElementById("toast-container");
+            const toast = document.createElement("div");
+            toast.className = "toast";
+            toast.innerText = msg;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        async function handleCheck() {
+            const idInput = document.getElementById("player-id").value.trim();
+
+            if (!/^\d+$/.test(idInput)) {
+                showToast("⚠️ Player ID hanya boleh berisi angka!");
+                return;
+            }
+            if (idInput.length < 8 || idInput.length > 12) {
+                showToast("⚠️ Player ID harus 8 - 12 digit!");
+                return;
+            }
+
+            hideAllStates();
+            document.getElementById("loading-state").classList.remove("hidden");
+
+            const progressFill = document.getElementById("loading-progress");
+            const subText = document.getElementById("loading-subtext");
+            
+            progressFill.style.width = "0%";
+            await delay(600);
+            progressFill.style.width = "35%";
+            subText.innerText = "MEMERIKSA PLAYER ID...";
+            await delay(700);
+            progressFill.style.width = "70%";
+            subText.innerText = "MENGAMBIL DATA TRANSAKSI...";
+            await delay(700);
+            progressFill.style.width = "100%";
+            subText.innerText = "MENGANALISIS PRIME LEVEL...";
+            await delay(500);
+
+            let resultData = null;
+            try {
+                if (API_CONFIG.mode === "api" && API_CONFIG.endpoint) {
+                    const res = await fetch(`${API_CONFIG.endpoint}?id=${idInput}`);
+                    if (res.ok) resultData = await res.json();
+                } else {
+                    resultData = getMockData(idInput);
+                }
+            } catch (err) {
+                resultData = null;
+            }
+
+            hideAllStates();
+
+            if (!resultData) {
+                document.getElementById("error-state").classList.remove("hidden");
+                return;
+            }
+
+            renderResults(resultData);
+            saveRecentHistory(idInput, resultData.nickname);
+            document.getElementById("result-state").classList.remove("hidden");
+        }
+
+        function renderResults(data) {
+            document.getElementById("res-nickname").innerText = data.nickname;
+            document.getElementById("res-id").innerText = data.playerId;
+            document.getElementById("res-region").innerText = data.region;
+            document.getElementById("res-level").innerText = data.level;
+
+            const formattedTotal = "Rp " + BigInt(data.totalTopUp).toLocaleString('id-ID');
+            document.getElementById("res-total-topup-big").innerText = formattedTotal;
+            document.getElementById("stat-total-topup").innerText = formattedTotal;
+
+            document.getElementById("stat-total-tx").innerText = data.totalTx + "x";
+            document.getElementById("stat-total-dm").innerText = data.totalDiamonds.toLocaleString('id-ID') + " 💎";
+            document.getElementById("stat-prime-level").innerText = "PRIME " + data.primeLevel;
+
+            document.getElementById("res-prime-badge").innerText = "PRIME " + data.primeLevel;
+            document.getElementById("res-prime-step").innerText = `${data.primeLevel} / 10`;
+            document.getElementById("res-prime-fill").style.width = `${(data.primeLevel / 10) * 100}%`;
+
+            document.getElementById("res-first-tu").innerText = data.firstTopUp;
+            document.getElementById("res-last-tu").innerText = data.lastTopUp;
+            document.getElementById("res-avg-tu").innerText = data.avgTopUp;
+
+            renderMilestones(Number(data.totalTopUp));
+
+            const tbody = document.getElementById("history-table-body");
+            tbody.innerHTML = "";
+            data.history.forEach(item => {
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td>${item.date}</td>
+                    <td><strong>${item.amount}</strong></td>
+                    <td>${item.diamonds}</td>
+                    <td class="status-success">${item.status}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            renderChart(data.chartData);
+        }
+
+        function renderMilestones(totalVal) {
+            const container = document.getElementById("milestone-container");
+            container.innerHTML = "";
+
+            MILESTONES.forEach(ms => {
+                const isAchieved = totalVal >= ms.value;
+                const div = document.createElement("div");
+                div.className = `ms-item ${isAchieved ? 'achieved' : 'locked'}`;
+                div.innerHTML = `
+                    <div class="ms-label">${ms.label}</div>
+                    <div class="ms-status">${isAchieved ? '✓ Tercapai' : '🔒 Belum'}</div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function renderChart(dataPoints) {
+            const ctx = document.getElementById('topupChart').getContext('2d');
+            if (myChartInstance) myChartInstance.destroy();
+
+            myChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
+                    datasets: [{
+                        label: 'Estimasi Pengeluaran (Rp)',
+                        data: dataPoints,
+                        borderColor: '#00f0ff',
+                        backgroundColor: 'rgba(0, 240, 255, 0.1)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#8a99ad' } },
+                        y: { grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#8a99ad' } }
+                    }
+                }
+            });
+        }
+
+        function saveRecentHistory(id, nickname) {
+            let recent = JSON.parse(localStorage.getItem("ff_prime_recent") || "[]");
+            recent = recent.filter(item => item.id !== id);
+            recent.unshift({ id, nickname });
+            if (recent.length > 5) recent.pop();
+            localStorage.setItem("ff_prime_recent", JSON.stringify(recent));
+            loadRecentHistory();
+        }
+
+        function loadRecentHistory() {
+            const container = document.getElementById("recent-tags");
+            const recentContainer = document.getElementById("recent-container");
+            const recent = JSON.parse(localStorage.getItem("ff_prime_recent") || "[]");
+
+            if (recent.length === 0) {
+                recentContainer.style.display = "none";
+                return;
+            }
+
+            recentContainer.style.display = "block";
+            container.innerHTML = "";
+
+            recent.forEach(item => {
+                const btn = document.createElement("button");
+                btn.className = "recent-tag";
+                btn.innerText = `${item.nickname} (${item.id})`;
+                btn.onclick = () => {
+                    document.getElementById("player-id").value = item.id;
+                    handleCheck();
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        async function shareResult() {
+            const nick = document.getElementById("res-nickname").innerText;
+            const prime = document.getElementById("res-prime-badge").innerText;
+            const total = document.getElementById("res-total-topup-big").innerText;
+
+            const shareText = `🔥 FF PRIME CHECKER\n\nNickname: ${nick}\nPrime: ${prime}\nTotal Top Up: ${total}\n\nCek status Prime akun Free Fire kamu di FF PRIME CHECKER!`;
+
+            if (navigator.share) {
+                try {
+                    await navigator.share({ title: 'FF PRIME CHECKER', text: shareText });
+                } catch (err) {}
+            } else {
+                navigator.clipboard.writeText(shareText);
+                showToast("Hasil disalin ke clipboard!");
+            }
+        }
+
+        function hideAllStates() {
+            document.getElementById("loading-state").classList.add("hidden");
+            document.getElementById("error-state").classList.add("hidden");
+            document.getElementById("result-state").classList.add("hidden");
+        }
+
+        function resetChecker() {
+            hideAllStates();
+            document.getElementById("player-id").value = "";
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function delay(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+    </script>
+</body>
+</html>
